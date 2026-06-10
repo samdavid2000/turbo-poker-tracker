@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "poker-tracker-backend"
+version = "0.1.0"
+description = "Production-ready FastAPI backend for a personal poker tracker."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+  "bcrypt>=4.0,<4.1",
+  "email-validator>=2.2,<3.0",
+  "fastapi>=0.115,<1.0",
+  "household-auth @ file:///home/turbo-dev/my-projects/household-auth",
+  "jinja2>=3.1,<4.0",
+  "httpx>=0.28,<1.0",
+  "passlib[bcrypt]>=1.7,<2.0",
+  "psycopg[binary]>=3.2,<4.0",
+  "pydantic-settings>=2.6,<3.0",
+  "python-jose[cryptography]>=3.3,<4.0",
+  "python-multipart>=0.0.9,<1.0",
+  "sqlalchemy>=2.0,<3.0",
+  "uvicorn[standard]>=0.34,<1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pre-commit>=4.0,<5.0",
+  "ruff>=0.11,<1.0",
+]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "N", "UP", "W"]
+ignore = ["B008"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

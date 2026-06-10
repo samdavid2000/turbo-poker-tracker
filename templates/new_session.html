@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}New Session | {{ app_name }}{% endblock %}
+
+{% block content %}
+  <section class="mx-auto max-w-2xl">
+    <div class="mb-5">
+      <p class="text-sm uppercase tracking-[0.35em] text-emerald-200/70">New Session</p>
+      <h1 class="mt-3 text-3xl font-extrabold text-white">Log it before you forget it.</h1>
+      <p class="mt-2 text-sm text-slate-400">Mobile-first, big inputs, one fast pass.</p>
+    </div>
+
+    {% if error %}
+      <div class="mb-4 rounded-2xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">
+        {{ error }}
+      </div>
+    {% endif %}
+
+    <form
+      class="space-y-4 rounded-[2rem] border border-white/10 bg-slate-950/70 p-5 shadow-glow backdrop-blur sm:p-6"
+      hx-post="/app/sessions/new"
+      hx-swap="none"
+    >
+      <label class="block">
+        <span class="mb-2 block text-sm font-medium text-slate-200">Session Date</span>
+        <div class="space-y-3" data-date-control>
+          <input type="hidden" name="session_date" value="{{ form_data.get('date', '') }}" data-date-input required />
+          <div class="grid gap-3 sm:grid-cols-3">
+            <label class="block">
+              <span class="mb-2 block text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Month</span>
+              <select class="input-shell" data-date-month></select>
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Day</span>
+              <select class="input-shell" data-date-day></select>
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Year</span>
+              <select class="input-shell" data-date-year></select>
+            </label>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button class="date-shortcut" type="button" data-date-offset="0">Today</button>
+            <button class="date-shortcut" type="button" data-date-offset="-1">Yesterday</button>
+            <button class="date-shortcut" type="button" data-date-offset="-7">1 Week Ago</button>
+          </div>
+          <p class="text-sm text-slate-400" data-date-preview></p>
+        </div>
+      </label>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="block">
+          <span class="mb-2 block text-sm font-medium text-slate-200">Game Type</span>
+          <select class="input-shell" name="game_type" required>
+            {% for option in game_types %}
+              <option value="{{ option.value }}" {% if form_data.get("game_type") == option.value %}selected{% endif %}>{{ option.value|title }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label class="block">
+          <span class="mb-2 block text-sm font-medium text-slate-200">Specific Game</span>
+          <input class="input-shell" type="text" name="game_name" placeholder="Blackjack, roulette, baccarat..." value="{{ form_data.get('game_name', '') }}" />
+          <span class="mt-2 block text-xs text-slate-500">Required for casino sessions. Optional for poker formats.</span>
+        </label>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="block">
+          <span class="mb-2 block text-sm font-medium text-slate-200">Stakes</span>
+          <input class="input-shell" type="text" name="stakes" placeholder="1/2 NLH" value="{{ form_data.get('stakes', '') }}" required />
+        </label>
+        <div class="rounded-3xl border border-white/10 bg-white/5 px-4 py-4 text-sm text-slate-400">
+          <p class="font-semibold text-slate-200">Examples</p>
+          <p class="mt-2">Poker: <span class="text-slate-300">Cash + 1/2 NLH</span></p>
+          <p class="mt-1">Casino: <span class="text-slate-300">Casino + Blackjack + $25 table</span></p>
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="block">
+          <span class="mb-2 block text-sm font-medium text-slate-200">Buy-in</span>
+          <input class="input-shell profit-input" type="number" step="0.01" min="0" name="buy_in" value="{{ form_data.get('buy_in', '') }}" placeholder="100.00" required />
+        </label>
+        <label class="block">
+          <span class="mb-2 block text-sm font-medium text-slate-200">Cash-out</span>
+          <input class="input-shell profit-input" type="number" step="0.01" min="0" name="cash_out" value="{{ form_data.get('cash_out', '') }}" placeholder="145.50" required />
+        </label>
+      </div>
+
+      <label class="block">
+        <span class="mb-2 block text-sm font-medium text-slate-200">Duration (minutes)</span>
+        <input class="input-shell" type="number" min="0" name="duration_minutes" value="{{ form_data.get('duration_minutes', '') }}" placeholder="180" />
+      </label>
+
+      <label class="block">
+        <span class="mb-2 block text-sm font-medium text-slate-200">Notes</span>
+        <textarea class="input-shell min-h-32" name="notes" placeholder="Table texture, tilt notes, key hands...">{{ form_data.get('notes', '') }}</textarea>
+      </label>
+
+      <div class="rounded-3xl border border-emerald-300/10 bg-emerald-500/10 px-4 py-4">
+        <p class="text-xs uppercase tracking-[0.3em] text-emerald-100/70">Projected Profit</p>
+        <p class="mt-2 text-3xl font-bold" data-profit-output>$0.00</p>
+      </div>
+
+      <button class="primary-button w-full justify-center text-base" type="submit">Save Session</button>
+    </form>
+  </section>
+{% endblock %}

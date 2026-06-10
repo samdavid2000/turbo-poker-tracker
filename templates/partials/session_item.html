@@ -1,0 +1,27 @@
+<article class="overflow-hidden rounded-[1.6rem] border border-white/8 bg-slate-950/70 shadow-lg">
+  <button
+    class="w-full px-4 py-4 text-left transition hover:bg-white/5 sm:px-5"
+    data-session-toggle
+    data-session-id="{{ session.id }}"
+    data-session-url="/app/sessions/{{ session.id }}/details"
+    data-session-state="closed"
+    type="button"
+  >
+    <div class="flex items-center justify-between gap-4">
+      <div>
+        <p class="font-semibold text-white">{{ session.game_name or session.stakes }}</p>
+        <p class="mt-1 text-sm text-slate-400">
+          {{ session.date.strftime("%b %d, %Y") }} • {{ session.game_type.value|title }}
+          {% if session.game_name %} • {{ session.stakes }}{% endif %}
+        </p>
+      </div>
+      <div class="text-right">
+        <p class="font-mono text-sm {% if session.profit >= 0 %}text-emerald-300{% else %}text-rose-300{% endif %}">
+          {{ session.profit|signed_currency }}
+        </p>
+        <p class="mt-1 text-xs text-slate-500" data-session-hint>Tap for details</p>
+      </div>
+    </div>
+  </button>
+  <div id="session-details-{{ session.id }}"></div>
+</article>

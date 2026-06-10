@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Players | {{ app_name }}{% endblock %}
+
+{% block content %}
+  <section class="grid gap-5 lg:grid-cols-[0.95fr_1.05fr]">
+    <div class="card-panel">
+      <p class="text-sm uppercase tracking-[0.35em] text-gold-300/70">Opponent Notes</p>
+      <h1 class="mt-3 text-3xl font-extrabold text-white">Players</h1>
+      <p class="mt-2 text-sm text-slate-400">Tag regulars, mark tendencies, and keep reads fast.</p>
+
+      {% if error %}
+        <div class="mt-4 rounded-2xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">
+          {{ error }}
+        </div>
+      {% endif %}
+
+      <form
+        class="mt-6 space-y-4"
+        hx-post="/app/players"
+        hx-target="#players-list"
+        hx-swap="innerHTML"
+        hx-on::after-request="if (event.detail.successful) this.reset()"
+      >
+        <label class="block">
+          <span class="mb-2 block text-sm font-medium text-slate-200">Name</span>
+          <input class="input-shell" type="text" name="name" value="{{ form_data.get('name', '') }}" placeholder="River Rat Rick" required />
+        </label>
+        <label class="block">
+          <span class="mb-2 block text-sm font-medium text-slate-200">Tags</span>
+          <input class="input-shell" type="text" name="tags" value="{{ form_data.get('tags', '') }}" placeholder="Loose, 3-bets light, talks too much" />
+        </label>
+        <label class="block">
+          <span class="mb-2 block text-sm font-medium text-slate-200">Notes</span>
+          <textarea class="input-shell min-h-28" name="notes" placeholder="Opens wide on the button, overfolds river raises...">{{ form_data.get('notes', '') }}</textarea>
+        </label>
+        <button class="primary-button w-full justify-center" type="submit">Add Player</button>
+      </form>
+    </div>
+
+    <div class="card-panel">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm uppercase tracking-[0.35em] text-emerald-200/70">Saved Reads</p>
+          <h2 class="mt-3 text-2xl font-bold text-white">{{ players|length }} players tracked</h2>
+        </div>
+      </div>
+
+      <div id="players-list" class="mt-5 space-y-3">
+        {% include "partials/player_list.html" %}
+      </div>
+    </div>
+  </section>
+{% endblock %}

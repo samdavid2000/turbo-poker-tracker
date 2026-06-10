@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | {{ app_name }}{% endblock %}
+
+{% block content %}
+  <section class="space-y-5">
+    <div class="rounded-[2rem] border border-emerald-300/10 bg-gradient-to-br from-emerald-500/20 via-emerald-900/60 to-slate-950 p-6 shadow-glow">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-sm uppercase tracking-[0.35em] text-emerald-100/70">Current Bankroll</p>
+          <h2 class="mt-4 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+            {{ bankroll.current_amount|currency }}
+          </h2>
+          <p class="mt-3 max-w-sm text-sm text-emerald-50/75">
+            Sessions update this automatically, and you can also post manual add-ons or cashouts below.
+          </p>
+        </div>
+        <div class="rounded-3xl border border-white/10 bg-black/20 px-4 py-3 text-right">
+          <p class="text-xs uppercase tracking-[0.3em] text-slate-300/60">Net Profit</p>
+          <p class="mt-2 text-2xl font-bold {% if net_profit >= 0 %}text-emerald-300{% else %}text-rose-300{% endif %}">
+            {{ net_profit|signed_currency }}
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <a class="primary-button justify-center" href="/app/sessions/new">New Session</a>
+        <a class="secondary-button justify-center" href="/app/sessions">View Sessions</a>
+        <a class="secondary-button justify-center" href="/app/leaderboard">Leaderboard</a>
+        <a class="secondary-button justify-center" href="/app/players">Players</a>
+      </div>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <article class="card-panel">
+        <p class="stat-label">Total Sessions</p>
+        <p class="mt-3 text-3xl font-bold text-white">{{ total_sessions }}</p>
+      </article>
+      <article class="card-panel">
+        <p class="stat-label">Latest Update</p>
+        <p class="mt-3 text-lg font-semibold text-white">
+          {{ bankroll.updated_at.strftime("%b %d, %Y") }}
+        </p>
+      </article>
+    </div>
+
+    <div class="grid gap-5 2xl:grid-cols-2">
+      <article class="card-panel">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="stat-label">Charts</p>
+            <h3 class="mt-2 text-xl font-semibold text-white">Profit Across All Sessions</h3>
+            <p class="mt-2 text-sm text-slate-400">Hover or tap points for detail, zoom the range, or expand for a better view.</p>
+          </div>
+          <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300">Timeline</span>
+        </div>
+        <div class="mt-5 space-y-4" data-chart-shell data-chart-title="Profit Across All Sessions" data-chart-window="{{ 50 if session_chart_points > 50 else (25 if session_chart_points > 25 else (10 if session_chart_points > 10 else 'all')) }}">
+          {% if session_chart_points %}
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-2">
+                <button class="date-shortcut" type="button" data-chart-range="10">Last 10</button>
+                <button class="date-shortcut" type="button" data-chart-range="25">Last 25</button>
+                <button class="date-shortcut" type="button" data-chart-range="50">Last 50</button>
+                <button class="date-shortcut" type="button" data-chart-range="100">Last 100</button>
+                <button class="date-shortcut" type="button" data-chart-range="all">All</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <p class="text-xs text-slate-400" data-chart-status></p>
+                <button class="secondary-button px-4 py-2 text-xs" type="button" data-chart-expand>Expand</button>
+              </div>
+            </div>
+            <div data-chart-frame style="height: 22rem;">
+              <div
+                class="analytics-chart"
+                data-chart-label="Session Profit"
+                data-chart-style="profit"
+                data-chart-labels='{{ session_chart_labels_json|safe }}'
+                data-chart-values='{{ session_profit_values_json|safe }}'
+                data-chart-compact-height="22"
+                data-chart-expanded-height="34"
+              ></div>
+            </div>
+          {% else %}
+            <div class="flex h-72 items-center justify-center rounded-3xl border border-dashed border-white/10 bg-white/5 px-5 text-center text-sm text-slate-400">
+              Log a session to unlock your full-session profit graph.
+            </div>
+          {% endif %}
+        </div>
+      </article>
+
+      <article class="card-panel">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="stat-label">Charts</p>
+            <h3 class="mt-2 text-xl font-semibold text-white">Current Bankroll Timeline</h3>
+            <p class="mt-2 text-sm text-slate-400">Sessions and manual bankroll adjustments are plotted together so the line matches your real roll.</p>
+          </div>
+          <span class="rounded-full border border-gold-300/20 bg-gold-300/10 px-3 py-1 text-xs text-gold-200">Includes manual adjustments</span>
+        </div>
+        <div class="mt-5 space-y-4" data-chart-shell data-chart-title="Current Bankroll Timeline" data-chart-window="{{ 50 if bankroll_chart_points > 50 else (25 if bankroll_chart_points > 25 else (10 if bankroll_chart_points > 10 else 'all')) }}">
+          {% if bankroll_chart_points %}
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-2">
+                <button class="date-shortcut" type="button" data-chart-range="10">Last 10</button>
+                <button class="date-shortcut" type="button" data-chart-range="25">Last 25</button>
+                <button class="date-shortcut" type="button" data-chart-range="50">Last 50</button>
+                <button class="date-shortcut" type="button" data-chart-range="100">Last 100</button>
+                <button class="date-shortcut" type="button" data-chart-range="all">All</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <p class="text-xs text-slate-400" data-chart-status></p>
+                <button class="secondary-button px-4 py-2 text-xs" type="button" data-chart-expand>Expand</button>
+              </div>
+            </div>
+            <div data-chart-frame style="height: 22rem;">
+              <div
+                class="analytics-chart"
+                data-chart-label="Current Bankroll"
+                data-chart-style="bankroll"
+                data-chart-labels='{{ bankroll_chart_labels_json|safe }}'
+                data-chart-values='{{ bankroll_chart_values_json|safe }}'
+                data-chart-compact-height="22"
+                data-chart-expanded-height="34"
+              ></div>
+            </div>
+          {% else %}
+            <div class="flex h-72 items-center justify-center rounded-3xl border border-dashed border-white/10 bg-white/5 px-5 text-center text-sm text-slate-400">
+              Bankroll activity will appear here once you log sessions or manual adjustments.
+            </div>
+          {% endif %}
+        </div>
+      </article>
+    </div>
+
+    <div class="grid gap-5 xl:grid-cols-[1.15fr_0.85fr]">
+      <div class="space-y-5">
+        <article class="card-panel">
+          <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div class="max-w-xl">
+              <p class="stat-label">Community Sharing</p>
+              <h3 class="mt-2 text-xl font-semibold text-white">
+                {% if current_user.share_stats %}Visible on leaderboard{% else %}Private local tracker{% endif %}
+              </h3>
+              <p class="mt-3 text-sm text-slate-400">
+                Opt in if you want your sessions, charts, and summary stats visible to other logged-in players.
+                Session notes and player notes always stay private.
+              </p>
+            </div>
+            <div class="rounded-full border px-4 py-2 text-sm font-semibold {% if current_user.share_stats %}border-emerald-300/30 bg-emerald-400/10 text-emerald-200{% else %}border-slate-300/20 bg-slate-200/5 text-slate-300{% endif %}">
+              {% if current_user.share_stats %}Shared with the group{% else %}Hidden from community views{% endif %}
+            </div>
+          </div>
+
+          <form action="/app/settings/community-sharing" method="post" class="mt-5 grid gap-4">
+            <input type="hidden" name="share_stats" value="false" />
+            <label class="flex items-start gap-3 rounded-2xl border border-white/8 bg-white/5 px-4 py-4">
+              <input class="mt-1 h-4 w-4 rounded border-white/20 bg-slate-950 text-emerald-400" type="checkbox" name="share_stats" value="true" {% if current_user.share_stats %}checked{% endif %} />
+              <span>
+                <span class="block text-sm font-semibold text-white">Show me on the leaderboard and community stats pages</span>
+                <span class="mt-1 block text-sm text-slate-400">Other users can see your aggregate results and sanitized session history, but not your private notes.</span>
+              </span>
+            </label>
+            <button class="secondary-button justify-center" type="submit">Save Sharing Preference</button>
+          </form>
+        </article>
+
+        <article class="card-panel">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="stat-label">Manual Bankroll</p>
+              <h3 class="mt-2 text-xl font-semibold text-white">Add or remove money without a session.</h3>
+            </div>
+            <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300">No leaderboard impact</span>
+          </div>
+
+          {% if adjustment_error %}
+            <div class="mt-4 rounded-2xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">
+              {{ adjustment_error }}
+            </div>
+          {% endif %}
+
+          <form action="/app/bankroll/adjust" method="post" class="mt-5 grid gap-4">
+            <div class="grid gap-4 sm:grid-cols-[0.7fr_1.3fr]">
+              <label class="block">
+                <span class="mb-2 block text-sm font-medium text-slate-200">Amount</span>
+                <input class="input-shell" type="number" step="0.01" name="amount" value="{{ adjustment_form_data.amount }}" placeholder="+50.00 or -20.00" required />
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-sm font-medium text-slate-200">Note</span>
+                <input class="input-shell" type="text" name="note" value="{{ adjustment_form_data.note }}" placeholder="Cash added for tonight's home game" />
+              </label>
+            </div>
+            <button class="secondary-button justify-center" type="submit">Save Adjustment</button>
+          </form>
+
+          <div class="mt-5 space-y-3">
+            {% if recent_adjustments %}
+              {% for adjustment in recent_adjustments %}
+                <div class="rounded-2xl border border-white/8 bg-white/5 px-4 py-3">
+                  <div class="flex items-start justify-between gap-3">
+                    <div>
+                      <p class="text-sm font-semibold text-white">{{ adjustment.note or "Manual bankroll adjustment" }}</p>
+                      <p class="mt-1 text-xs text-slate-400">{{ adjustment.created_at.strftime("%b %d, %Y %I:%M %p") }}</p>
+                    </div>
+                    <p class="font-mono text-sm {% if adjustment.amount >= 0 %}text-emerald-300{% else %}text-rose-300{% endif %}">
+                      {{ adjustment.amount|signed_currency }}
+                    </p>
+                  </div>
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="rounded-2xl border border-dashed border-white/10 bg-white/5 px-4 py-6 text-sm text-slate-400">
+                No manual bankroll adjustments yet.
+              </div>
+            {% endif %}
+          </div>
+        </article>
+      </div>
+
+      <aside class="space-y-5">
+        <article class="card-panel">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="stat-label">Leaderboard</p>
+              <h3 class="mt-2 text-lg font-semibold text-white">Home game standings</h3>
+            </div>
+            <a class="text-sm font-semibold text-emerald-300 hover:text-emerald-200" href="/app/leaderboard">See all</a>
+          </div>
+          <div class="mt-4 space-y-3">
+            {% if not current_user.share_stats %}
+              <div class="rounded-2xl border border-slate-300/10 bg-slate-200/5 px-4 py-3 text-sm text-slate-300">
+                Your account is private right now, so you will not appear in this leaderboard until you opt in above.
+              </div>
+            {% endif %}
+            {% if leaderboard_preview %}
+              {% for entry in leaderboard_preview %}
+                <div class="rounded-2xl border border-white/8 bg-white/5 px-4 py-3">
+                  <div class="flex items-center justify-between gap-3">
+                    <div>
+                      <a class="font-semibold text-white transition hover:text-emerald-200" href="/app/community/{{ entry.user_id }}">#{{ entry.rank }} · {{ entry.name }}</a>
+                      <p class="text-sm text-slate-400">{{ entry.total_sessions }} sessions</p>
+                    </div>
+                    <p class="font-mono text-sm {% if entry.total_profit >= 0 %}text-emerald-300{% else %}text-rose-300{% endif %}">
+                      {{ entry.total_profit|signed_currency }}
+                    </p>
+                  </div>
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="rounded-2xl border border-dashed border-white/10 bg-white/5 px-4 py-8 text-center text-sm text-slate-400">
+                No one has logged a session yet.
+              </div>
+            {% endif %}
+          </div>
+        </article>
+
+        <article class="card-panel">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="stat-label">Recent Sessions</p>
+              <h3 class="mt-2 text-lg font-semibold text-white">Quick glance</h3>
+            </div>
+            <a class="text-sm font-semibold text-emerald-300 hover:text-emerald-200" href="/app/sessions">See all</a>
+          </div>
+          <div class="mt-4 space-y-3">
+            {% if recent_sessions %}
+              {% for session in recent_sessions %}
+                <div class="rounded-2xl border border-white/8 bg-white/5 px-4 py-3">
+                  <div class="flex items-center justify-between gap-3">
+                    <div>
+                      <p class="font-semibold text-white">{{ session.game_name or session.stakes }}</p>
+                      <p class="text-sm text-slate-400">
+                        {{ session.date.strftime("%b %d, %Y") }} • {{ session.game_type.value|title }}
+                        {% if session.game_name %} • {{ session.stakes }}{% endif %}
+                      </p>
+                    </div>
+                    <p class="font-mono text-sm {% if session.profit >= 0 %}text-emerald-300{% else %}text-rose-300{% endif %}">
+                      {{ session.profit|signed_currency }}
+                    </p>
+                  </div>
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="rounded-2xl border border-dashed border-white/10 bg-white/5 px-4 py-8 text-center text-sm text-slate-400">
+                No sessions yet. Tap <span class="font-semibold text-emerald-300">New Session</span> to add your first one.
+              </div>
+            {% endif %}
+          </div>
+        </article>
+      </aside>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% if players %}
+  {% for player in players %}
+    {% include "partials/player_item.html" %}
+  {% endfor %}
+{% else %}
+  <div class="rounded-[1.6rem] border border-dashed border-white/10 bg-white/5 px-4 py-10 text-center text-sm text-slate-400">
+    No player notes yet. Add one on the left and it will appear here instantly.
+  </div>
+{% endif %}

@@ -1,0 +1,82 @@
+<article id="admin-user-{{ summary.user.id }}" class="card-panel">
+  <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+    <div class="space-y-3">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="text-xl font-bold text-white">{{ summary.user.name or summary.user.email }}</h2>
+          {% if summary.user.is_admin %}
+            <span class="rounded-full border border-gold-300/30 bg-gold-300/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-gold-300">Admin</span>
+          {% endif %}
+        </div>
+        <p class="mt-2 text-sm text-slate-400">{{ summary.user.email }}</p>
+        <p class="mt-1 text-sm text-slate-400">Joined {{ summary.user.created_at.strftime("%b %d, %Y") }}</p>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="rounded-2xl border border-white/8 bg-white/5 px-4 py-3">
+          <p class="text-xs uppercase tracking-[0.2em] text-slate-500">Bankroll</p>
+          <p class="mt-2 font-semibold text-white">{{ summary.bankroll_amount|currency }}</p>
+        </div>
+        <div class="rounded-2xl border border-white/8 bg-white/5 px-4 py-3">
+          <p class="text-xs uppercase tracking-[0.2em] text-slate-500">Sessions</p>
+          <p class="mt-2 font-semibold text-white">{{ summary.total_sessions }}</p>
+        </div>
+        <div class="rounded-2xl border border-white/8 bg-white/5 px-4 py-3">
+          <p class="text-xs uppercase tracking-[0.2em] text-slate-500">Net Profit</p>
+          <p class="mt-2 font-semibold {% if summary.net_profit >= 0 %}text-emerald-300{% else %}text-rose-300{% endif %}">
+            {{ summary.net_profit|signed_currency }}
+          </p>
+        </div>
+        <div class="rounded-2xl border border-white/8 bg-white/5 px-4 py-3">
+          <p class="text-xs uppercase tracking-[0.2em] text-slate-500">Last Login</p>
+          <p class="mt-2 font-semibold text-white">
+            {{ summary.user.last_login_at.strftime("%b %d, %Y %I:%M %p") if summary.user.last_login_at else "Never" }}
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-3 text-sm text-slate-400">
+        <p>
+          Last session:
+          <span class="font-semibold text-slate-200">{{ summary.last_session_date.strftime("%b %d, %Y") if summary.last_session_date else "No sessions yet" }}</span>
+        </p>
+        <p>
+          Community:
+          <span class="font-semibold {% if summary.user.share_stats %}text-emerald-200{% else %}text-slate-200{% endif %}">
+            {% if summary.user.share_stats %}Shared{% else %}Private{% endif %}
+          </span>
+        </p>
+      </div>
+    </div>
+
+    <div class="w-full max-w-md rounded-[1.6rem] border border-white/8 bg-slate-950/60 p-4">
+      <p class="text-sm font-semibold text-white">Reset Password</p>
+      <p class="mt-1 text-sm text-slate-400">Set a fresh password for this user. Minimum 8 characters.</p>
+
+      {% if password_error %}
+        <div class="mt-4 rounded-2xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">
+          {{ password_error }}
+        </div>
+      {% endif %}
+
+      {% if password_success %}
+        <div class="mt-4 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
+          {{ password_success }}
+        </div>
+      {% endif %}
+
+      <form
+        class="mt-4 space-y-4"
+        hx-post="/app/admin/users/{{ summary.user.id }}/password"
+        hx-target="#admin-user-{{ summary.user.id }}"
+        hx-swap="outerHTML"
+      >
+        <label class="block">
+          <span class="mb-2 block text-sm font-medium text-slate-200">New Password</span>
+          <input class="input-shell" type="password" name="new_password" value="{{ form_data.get('new_password', '') if form_data is defined else '' }}" placeholder="At least 8 characters" required />
+        </label>
+        <button class="primary-button w-full justify-center" type="submit">Reset Password</button>
+      </form>
+    </div>
+  </div>
+</article>

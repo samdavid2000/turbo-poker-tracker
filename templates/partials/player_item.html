@@ -1,0 +1,14 @@
+<article class="rounded-[1.6rem] border border-white/8 bg-white/5 px-4 py-4">
+  <div class="flex items-start justify-between gap-4">
+    <div>
+      <h3 class="text-lg font-semibold text-white">{{ player.name }}</h3>
+      {% if player.tags %}
+        <p class="mt-2 text-sm text-emerald-200">{{ player.tags }}</p>
+      {% endif %}
+    </div>
+    <span class="text-xs uppercase tracking-[0.25em] text-slate-500">{{ player.created_at.strftime("%b %d") }}</span>
+  </div>
+  {% if player.notes %}
+    <p class="mt-3 text-sm leading-6 text-slate-300">{{ player.notes }}</p>
+  {% endif %}
+</article>

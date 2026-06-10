@@ -1,0 +1,11 @@
+{% if sessions %}
+  <div class="space-y-3">
+    {% for session in sessions %}
+      {% include "partials/session_item.html" %}
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="rounded-[2rem] border border-dashed border-white/10 bg-white/5 px-5 py-12 text-center text-sm text-slate-400">
+    No sessions logged yet. Add your first one and your dashboard will start coming alive.
+  </div>
+{% endif %}

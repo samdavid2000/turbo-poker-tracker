@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Register | {{ app_name }}{% endblock %}
+
+{% block content %}
+  <section class="mx-auto flex min-h-[78vh] max-w-md items-center">
+    <div class="w-full rounded-[2rem] border border-white/10 bg-slate-950/70 p-6 shadow-glow backdrop-blur sm:p-8">
+      <div class="mb-5 flex items-center gap-4">
+        <img
+          class="h-20 w-20 rounded-[1.5rem] border border-white/10 bg-white/5 object-contain shadow-glow sm:h-24 sm:w-24"
+          src="{{ url_for('static', path='images/turbo-poker-icon-v2.png') }}?v={{ static_version }}"
+          alt="Turbo Poker Tracker icon"
+        />
+        <div>
+          <p class="text-sm uppercase tracking-[0.35em] text-gold-300/70">Build Your Roll</p>
+          <h1 class="mt-2 text-3xl font-extrabold text-white">Create your account</h1>
+        </div>
+      </div>
+      <p class="text-sm text-slate-300">
+        Start logging sessions in a clean, fast tracker built for the felt.
+      </p>
+
+      {% if error %}
+        <div class="mt-6 rounded-2xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">
+          {{ error }}
+        </div>
+      {% endif %}
+
+      {% if registration_open %}
+        <form action="/register" method="post" class="mt-6 space-y-4">
+          <label class="block">
+            <span class="mb-2 block text-sm font-medium text-slate-200">Name</span>
+            <input
+              class="input-shell"
+              type="text"
+              name="name"
+              autocomplete="name"
+              placeholder="Your full name"
+              value="{{ name or '' }}"
+              required
+            />
+          </label>
+          <label class="block">
+            <span class="mb-2 block text-sm font-medium text-slate-200">Email</span>
+            <input
+              class="input-shell"
+              type="email"
+              name="email"
+              autocomplete="email"
+              placeholder="you@example.com"
+              value="{{ email or '' }}"
+              required
+            />
+          </label>
+          <label class="block">
+            <span class="mb-2 block text-sm font-medium text-slate-200">Password</span>
+            <input
+              class="input-shell"
+              type="password"
+              name="password"
+              autocomplete="new-password"
+              placeholder="At least 8 characters"
+              required
+            />
+          </label>
+          <button class="primary-button w-full" type="submit">Create Account</button>
+        </form>
+      {% else %}
+        <div class="mt-6 rounded-2xl border border-gold-300/30 bg-gold-300/10 px-4 py-4 text-sm text-gold-100">
+          Public registration is currently disabled. Ask an admin to create your account for you.
+        </div>
+      {% endif %}
+
+      <p class="mt-6 text-sm text-slate-400">
+        Already tracking?
+        <a class="font-semibold text-emerald-300 hover:text-emerald-200" href="/login">Log in</a>
+      </p>
+    </div>
+  </section>
+{% endblock %}

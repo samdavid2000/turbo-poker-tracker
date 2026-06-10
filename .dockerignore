@@ -1,0 +1,12 @@
+__pycache__/
+.git/
+.pytest_cache/
+.mypy_cache/
+.pre-commit-cache/
+.ruff_cache/
+.venv/
+.env
+*.pyc
+*.pyo
+*.pyd
+*.db

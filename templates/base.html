@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}{{ app_name }}{% endblock %}</title>
+    <script>
+      window.tailwind = window.tailwind || {};
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              felt: {
+                950: "#061612",
+                900: "#0b201a",
+                800: "#123228",
+                700: "#1b4f3f"
+              },
+              gold: {
+                300: "#e9cb72",
+                400: "#d8b34d"
+              }
+            },
+            fontFamily: {
+              sans: ["Sora", "system-ui", "sans-serif"],
+              mono: ["JetBrains Mono", "monospace"]
+            },
+            boxShadow: {
+              glow: "0 18px 60px rgba(10, 82, 60, 0.28)"
+            }
+          }
+        }
+      };
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Sora:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v={{ static_version }}" />
+    <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico?v={{ static_version }}" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v={{ static_version }}" />
+    <link rel="stylesheet" href="{{ url_for('static', path='css/app.css') }}?v={{ static_version }}" />
+    <script defer src="{{ url_for('static', path='js/vendor/echarts.min.js') }}?v={{ static_version }}"></script>
+    <script defer src="{{ url_for('static', path='js/app.js') }}?v={{ static_version }}"></script>
+  </head>
+  <body class="min-h-screen bg-felt-950 text-slate-100">
+    <div class="fixed inset-0 -z-10 bg-[radial-gradient(circle_at_top,_rgba(44,164,112,0.16),_transparent_38%),radial-gradient(circle_at_bottom,_rgba(216,179,77,0.08),_transparent_30%)]"></div>
+    <div class="mx-auto flex min-h-screen max-w-6xl flex-col px-4 pb-24 pt-6 sm:px-6 lg:px-8">
+      {% if current_user %}
+        <header class="mb-6 rounded-3xl border border-white/10 bg-white/5 px-4 py-4 shadow-glow backdrop-blur">
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex min-w-0 items-center gap-3">
+              <img
+                class="h-11 w-11 rounded-2xl border border-white/10 bg-white/5 object-contain sm:h-16 sm:w-16"
+                src="{{ url_for('static', path='images/turbo-poker-icon-v2.png') }}?v={{ static_version }}"
+                alt="Turbo Poker Tracker icon"
+              />
+              <div class="min-w-0">
+                <p class="text-[0.65rem] uppercase tracking-[0.22em] text-emerald-200/70 sm:text-xs sm:tracking-[0.35em]">Turbo Poker Tracker</p>
+                <h1 class="mt-1 truncate text-base font-bold text-white sm:text-xl">{{ current_user.name or current_user.email }}</h1>
+                <p class="mt-0.5 truncate text-xs text-slate-400 sm:mt-1 sm:text-sm">{{ current_user.email }}</p>
+              </div>
+            </div>
+
+            <div class="grid gap-2 {% if current_user.is_admin %}grid-cols-2{% else %}grid-cols-1{% endif %} sm:flex sm:items-center sm:justify-end">
+              {% if current_user.is_admin %}
+                <a class="rounded-full border border-gold-300/30 bg-gold-300/10 px-4 py-2 text-center text-sm font-semibold text-gold-300 transition hover:bg-gold-300/15" href="/app/admin">
+                  Admin
+                </a>
+              {% endif %}
+              <form action="/logout" method="post">
+                <button class="w-full rounded-full border border-white/10 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/15 sm:w-auto">
+                  Sign Out
+                </button>
+              </form>
+            </div>
+          </div>
+        </header>
+      {% endif %}
+
+      <main class="flex-1">
+        {% block content %}{% endblock %}
+      </main>
+
+      {% if current_user %}
+        <div class="chart-modal hidden" data-chart-modal>
+          <div class="chart-modal-backdrop" data-chart-modal-close></div>
+          <div class="chart-modal-panel">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <p class="stat-label">Expanded Chart</p>
+                <h2 class="mt-2 text-2xl font-bold text-white" data-chart-modal-title>Chart</h2>
+              </div>
+              <button class="secondary-button px-4 py-2 text-sm" type="button" data-chart-modal-close>Close</button>
+            </div>
+
+            <div class="mt-5 space-y-3" data-chart-shell data-chart-modal-shell data-chart-window="all">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap gap-2">
+                  <button class="date-shortcut" type="button" data-chart-range="10">Last 10</button>
+                  <button class="date-shortcut" type="button" data-chart-range="25">Last 25</button>
+                  <button class="date-shortcut" type="button" data-chart-range="50">Last 50</button>
+                  <button class="date-shortcut" type="button" data-chart-range="100">Last 100</button>
+                  <button class="date-shortcut" type="button" data-chart-range="all">All</button>
+                </div>
+                <p class="text-xs text-slate-400" data-chart-status></p>
+              </div>
+
+              <div class="transition-all duration-200" data-chart-frame style="height: 24rem;">
+                <div
+                  class="analytics-chart"
+                  data-chart-label="Expanded Chart"
+                  data-chart-style="profit"
+                  data-chart-labels="[]"
+                  data-chart-values="[]"
+                  data-chart-compact-height="24"
+                  data-chart-expanded-height="24"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+      {% if current_user %}
+        <nav class="fixed bottom-4 left-4 right-4 mx-auto max-w-2xl rounded-3xl border border-white/10 bg-slate-950/90 p-2 shadow-glow backdrop-blur">
+          <div class="grid grid-cols-5 gap-2 text-center text-[0.7rem] font-semibold sm:text-sm">
+            <a class="nav-chip {% if request.url.path == '/app/dashboard' %}nav-chip-active{% endif %}" href="/app/dashboard">Dashboard</a>
+            <a class="nav-chip {% if request.url.path == '/app/sessions/new' %}nav-chip-active{% endif %}" href="/app/sessions/new">New</a>
+            <a class="nav-chip {% if request.url.path == '/app/sessions' %}nav-chip-active{% endif %}" href="/app/sessions">Sessions</a>
+            <a class="nav-chip {% if request.url.path == '/app/players' %}nav-chip-active{% endif %}" href="/app/players">Players</a>
+            <a class="nav-chip {% if request.url.path == '/app/leaderboard' or request.url.path.startswith('/app/community/') %}nav-chip-active{% endif %}" href="/app/leaderboard">Leaders</a>
+          </div>
+        </nav>
+      {% endif %}
+    </div>
+  </body>
+</html>

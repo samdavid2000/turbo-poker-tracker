@@ -1,0 +1,48 @@
+<div class="border-t border-white/8 bg-white/5 px-4 py-4 sm:px-5">
+  <div class="mb-4 flex justify-end">
+    <button
+      class="secondary-button"
+      hx-get="/app/sessions/{{ session.id }}/edit"
+      hx-target="#session-details-{{ session.id }}"
+      hx-swap="innerHTML"
+      type="button"
+    >
+      Edit Session
+    </button>
+  </div>
+  <dl class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <dt class="text-xs uppercase tracking-[0.25em] text-slate-500">Type</dt>
+      <dd class="mt-2 font-semibold text-white">
+        {{ session.game_type.value|title }}{% if session.game_name %} · {{ session.game_name }}{% endif %}
+      </dd>
+    </div>
+    <div>
+      <dt class="text-xs uppercase tracking-[0.25em] text-slate-500">Stakes / Table</dt>
+      <dd class="mt-2 font-semibold text-white">{{ session.stakes }}</dd>
+    </div>
+    <div>
+      <dt class="text-xs uppercase tracking-[0.25em] text-slate-500">Buy-in</dt>
+      <dd class="mt-2 font-semibold text-white">{{ session.buy_in|currency }}</dd>
+    </div>
+    <div>
+      <dt class="text-xs uppercase tracking-[0.25em] text-slate-500">Cash-out</dt>
+      <dd class="mt-2 font-semibold text-white">{{ session.cash_out|currency }}</dd>
+    </div>
+    <div>
+      <dt class="text-xs uppercase tracking-[0.25em] text-slate-500">Duration</dt>
+      <dd class="mt-2 font-semibold text-white">{{ session.duration_minutes or 0 }} min</dd>
+    </div>
+    <div>
+      <dt class="text-xs uppercase tracking-[0.25em] text-slate-500">Result</dt>
+      <dd class="mt-2 font-semibold {% if session.profit >= 0 %}text-emerald-300{% else %}text-rose-300{% endif %}">
+        {{ session.profit|signed_currency }}
+      </dd>
+    </div>
+  </dl>
+  {% if session.notes %}
+    <div class="mt-4 rounded-2xl border border-white/8 bg-slate-950/60 px-4 py-3 text-sm text-slate-300">
+      {{ session.notes }}
+    </div>
+  {% endif %}
+</div>

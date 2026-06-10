@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Leaderboard | {{ app_name }}{% endblock %}
+
+{% block content %}
+  <section class="mx-auto max-w-5xl space-y-5">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="text-sm uppercase tracking-[0.35em] text-emerald-200/70">Leaderboard</p>
+        <h1 class="mt-3 text-3xl font-extrabold text-white">See how the whole table is running.</h1>
+        <p class="mt-2 text-sm text-slate-400">Filter by game type or keep it on overall standings. Only players who opt into community sharing appear here.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {% for value, label in game_type_options %}
+          <a class="{% if game_type_filter == value %}primary-button{% else %}secondary-button{% endif %}" href="/app/leaderboard?game_type={{ value }}">{{ label }}</a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card-panel overflow-hidden">
+      {% if leaderboard_entries %}
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-left text-sm text-slate-200">
+            <thead class="border-b border-white/10 text-xs uppercase tracking-[0.24em] text-slate-400">
+              <tr>
+                <th class="px-4 py-4">Rank</th>
+                <th class="px-4 py-4">Player</th>
+                <th class="px-4 py-4">Profit</th>
+                <th class="px-4 py-4">Sessions</th>
+                <th class="px-4 py-4">Avg / Session</th>
+                <th class="px-4 py-4">Last Session</th>
+                <th class="px-4 py-4 text-right">Profile</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for entry in leaderboard_entries %}
+                <tr class="border-b border-white/5 last:border-0 {% if current_user.id == entry.user_id %}bg-emerald-500/8{% endif %}">
+                  <td class="px-4 py-4 font-semibold text-white">#{{ entry.rank }}</td>
+                  <td class="px-4 py-4">
+                    <a class="font-semibold text-white transition hover:text-emerald-200" href="/app/community/{{ entry.user_id }}">{{ entry.name }}</a>
+                    {% if current_user.id == entry.user_id %}
+                      <p class="mt-1 text-xs uppercase tracking-[0.2em] text-emerald-300">You</p>
+                    {% endif %}
+                  </td>
+                  <td class="px-4 py-4 font-mono {% if entry.total_profit >= 0 %}text-emerald-300{% else %}text-rose-300{% endif %}">
+                    {{ entry.total_profit|signed_currency }}
+                  </td>
+                  <td class="px-4 py-4">{{ entry.total_sessions }}</td>
+                  <td class="px-4 py-4 font-mono {% if entry.average_profit >= 0 %}text-emerald-300{% else %}text-rose-300{% endif %}">
+                    {{ entry.average_profit|signed_currency }}
+                  </td>
+                  <td class="px-4 py-4 text-slate-300">
+                    {{ entry.last_session_date.strftime("%b %d, %Y") if entry.last_session_date else "No sessions" }}
+                  </td>
+                  <td class="px-4 py-4 text-right">
+                    <a class="text-sm font-semibold text-emerald-300 transition hover:text-emerald-200" href="/app/community/{{ entry.user_id }}">View Stats</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="rounded-[2rem] border border-dashed border-white/10 bg-white/5 px-5 py-12 text-center text-sm text-slate-400">
+          No shared sessions have been logged for this filter yet.
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}{{ profile_user.name or profile_user.email }} | {{ app_name }}{% endblock %}
+
+{% block content %}
+  <section class="mx-auto max-w-5xl space-y-5">
+    <div class="rounded-[2rem] border border-emerald-300/10 bg-gradient-to-br from-emerald-500/15 via-emerald-950/60 to-slate-950 p-6 shadow-glow">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div>
+          <p class="text-sm uppercase tracking-[0.35em] text-emerald-100/70">Community Stats</p>
+          <h1 class="mt-3 text-3xl font-extrabold text-white">{{ profile_user.name or profile_user.email }}</h1>
+          {% if can_view_private_email %}
+            <p class="mt-2 text-sm text-slate-300">{{ profile_user.email }}</p>
+          {% endif %}
+          <p class="mt-3 max-w-2xl text-sm text-slate-300">
+            Shared view shows session-level results and charts only. Session notes and player notes stay private.
+          </p>
+        </div>
+        <div class="rounded-3xl border border-white/10 bg-black/20 px-4 py-3 text-right">
+          <p class="text-xs uppercase tracking-[0.3em] text-slate-300/60">Current Bankroll</p>
+          <p class="mt-2 text-2xl font-bold text-white">{{ profile_bankroll|currency }}</p>
+        </div>
+      </div>
+
+      <div class="mt-6 grid gap-4 md:grid-cols-3">
+        <article class="rounded-3xl border border-white/10 bg-white/5 px-5 py-4">
+          <p class="stat-label">Net Profit</p>
+          <p class="mt-3 text-2xl font-bold {% if profile_net_profit >= 0 %}text-emerald-300{% else %}text-rose-300{% endif %}">
+            {{ profile_net_profit|signed_currency }}
+          </p>
+        </article>
+        <article class="rounded-3xl border border-white/10 bg-white/5 px-5 py-4">
+          <p class="stat-label">Total Sessions</p>
+          <p class="mt-3 text-2xl font-bold text-white">{{ profile_total_sessions }}</p>
+        </article>
+        <article class="rounded-3xl border border-white/10 bg-white/5 px-5 py-4">
+          <p class="stat-label">Sharing</p>
+          <p class="mt-3 text-2xl font-bold text-emerald-200">Opted In</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="grid gap-5 xl:grid-cols-2">
+      <article class="card-panel">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="stat-label">Graph</p>
+            <h2 class="mt-2 text-lg font-semibold text-white">Profit Across All Sessions</h2>
+          </div>
+          <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300">Shared</span>
+        </div>
+        <div class="mt-4 space-y-3" data-chart-shell data-chart-title="Profit Across All Sessions" data-chart-window="{{ 50 if session_chart_points > 50 else (25 if session_chart_points > 25 else (10 if session_chart_points > 10 else 'all')) }}">
+          {% if session_chart_points %}
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-2">
+                <button class="date-shortcut" type="button" data-chart-range="10">Last 10</button>
+                <button class="date-shortcut" type="button" data-chart-range="25">Last 25</button>
+                <button class="date-shortcut" type="button" data-chart-range="50">Last 50</button>
+                <button class="date-shortcut" type="button" data-chart-range="100">Last 100</button>
+                <button class="date-shortcut" type="button" data-chart-range="all">All</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <p class="text-xs text-slate-400" data-chart-status></p>
+                <button class="secondary-button px-4 py-2 text-xs" type="button" data-chart-expand>Expand</button>
+              </div>
+            </div>
+            <div data-chart-frame style="height: 22rem;">
+              <div
+                class="analytics-chart"
+                data-chart-label="Session Profit"
+                data-chart-style="profit"
+                data-chart-labels='{{ session_chart_labels_json|safe }}'
+                data-chart-values='{{ session_profit_values_json|safe }}'
+                data-chart-compact-height="22"
+                data-chart-expanded-height="34"
+              ></div>
+            </div>
+          {% else %}
+            <div class="flex h-72 items-center justify-center rounded-3xl border border-dashed border-white/10 bg-white/5 px-5 text-center text-sm text-slate-400">
+              No shared sessions yet.
+            </div>
+          {% endif %}
+        </div>
+      </article>
+
+      <article class="card-panel">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="stat-label">Graph</p>
+            <h2 class="mt-2 text-lg font-semibold text-white">Cumulative Session Profit</h2>
+          </div>
+          <span class="rounded-full border border-gold-300/20 bg-gold-300/10 px-3 py-1 text-xs text-gold-200">Running total</span>
+        </div>
+        <div class="mt-4 space-y-3" data-chart-shell data-chart-title="Cumulative Session Profit" data-chart-window="{{ 50 if session_chart_points > 50 else (25 if session_chart_points > 25 else (10 if session_chart_points > 10 else 'all')) }}">
+          {% if session_chart_points %}
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-2">
+                <button class="date-shortcut" type="button" data-chart-range="10">Last 10</button>
+                <button class="date-shortcut" type="button" data-chart-range="25">Last 25</button>
+                <button class="date-shortcut" type="button" data-chart-range="50">Last 50</button>
+                <button class="date-shortcut" type="button" data-chart-range="100">Last 100</button>
+                <button class="date-shortcut" type="button" data-chart-range="all">All</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <p class="text-xs text-slate-400" data-chart-status></p>
+                <button class="secondary-button px-4 py-2 text-xs" type="button" data-chart-expand>Expand</button>
+              </div>
+            </div>
+            <div data-chart-frame style="height: 22rem;">
+              <div
+                class="analytics-chart"
+                data-chart-label="Cumulative Profit"
+                data-chart-style="cumulative"
+                data-chart-labels='{{ session_chart_labels_json|safe }}'
+                data-chart-values='{{ session_cumulative_values_json|safe }}'
+                data-chart-compact-height="22"
+                data-chart-expanded-height="34"
+              ></div>
+            </div>
+          {% else %}
+            <div class="flex h-72 items-center justify-center rounded-3xl border border-dashed border-white/10 bg-white/5 px-5 text-center text-sm text-slate-400">
+              Cumulative results will show up after the first shared session.
+            </div>
+          {% endif %}
+        </div>
+      </article>
+    </div>
+
+    <article class="card-panel">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <p class="stat-label">Shared Session History</p>
+          <h2 class="mt-2 text-lg font-semibold text-white">Recent sessions</h2>
+        </div>
+        <a class="text-sm font-semibold text-emerald-300 hover:text-emerald-200" href="/app/leaderboard">Back to leaderboard</a>
+      </div>
+
+      <div class="mt-4 space-y-3">
+        {% if public_sessions %}
+          {% for session in public_sessions %}
+            <div class="rounded-3xl border border-white/8 bg-white/5 px-4 py-4">
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                  <p class="font-semibold text-white">{{ session.game_name or session.stakes }}</p>
+                  <p class="mt-1 text-sm text-slate-400">
+                    {{ session.date.strftime("%b %d, %Y") }} • {{ session.game_type.value|title }}
+                    {% if session.game_name %} • {{ session.stakes }}{% endif %}
+                  </p>
+                  <div class="mt-3 flex flex-wrap gap-2 text-xs text-slate-300">
+                    <span class="rounded-full border border-white/10 bg-slate-950/40 px-3 py-1">Buy-in {{ session.buy_in|currency }}</span>
+                    <span class="rounded-full border border-white/10 bg-slate-950/40 px-3 py-1">Cash-out {{ session.cash_out|currency }}</span>
+                    {% if session.duration_minutes %}
+                      <span class="rounded-full border border-white/10 bg-slate-950/40 px-3 py-1">{{ session.duration_minutes }} min</span>
+                    {% endif %}
+                  </div>
+                </div>
+                <p class="font-mono text-lg font-semibold {% if session.profit >= 0 %}text-emerald-300{% else %}text-rose-300{% endif %}">
+                  {{ session.profit|signed_currency }}
+                </p>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="rounded-3xl border border-dashed border-white/10 bg-white/5 px-5 py-12 text-center text-sm text-slate-400">
+            No sessions shared yet.
+          </div>
+        {% endif %}
+      </div>
+    </article>
+  </section>
+{% endblock %}
